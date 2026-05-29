@@ -59,6 +59,7 @@ cvar_t	v_idlescale = {"v_idlescale", "0", CVAR_NONE};
 
 cvar_t	crosshair = {"crosshair", "0", CVAR_ARCHIVE};
 char	crosshair_char = '\0';
+qpic_t *crosshair_pic = NULL;
 
 cvar_t	gl_cshiftpercent = {"gl_cshiftpercent", "100", CVAR_ARCHIVE};
 cvar_t	gl_cshiftpercent_contents = {"gl_cshiftpercent_contents", "100", CVAR_ARCHIVE}; // QuakeSpasm
@@ -949,14 +950,39 @@ V_Crosshair_f
 Called when crosshair changes
 =============
 */
+extern qpic_t *scr_crosshair_cross;
+extern qpic_t *scr_crosshair_dot;
 static void V_Crosshair_f (cvar_t *var)
 {
 	int i;
+	int value;
+
 	if (var->string && *var->string && sscanf (var->string, "%d", &i) != 1)
 	{
 		Cvar_SetValueQuick (var, -(float)(unsigned char)*var->string); // custom character
 		return;
-	}
+    }
+    value = (int)var->value;
+    switch (value) {
+    case 0:
+		crosshair_char = '\0';
+        crosshair_pic = NULL;
+        break;
+    case 1:
+		crosshair_char = '+';
+        crosshair_pic = scr_crosshair_cross;
+        break;
+    case 2:
+		crosshair_char = '.';
+        crosshair_pic = scr_crosshair_dot;
+		break;
+    default:
+		if (value < 0) {
+			crosshair_char = ((int) -var->value) & 255; // custom character index
+			crosshair_pic = NULL;
+		}
+		break;
+        }
 
 	if (!var->value)
 		crosshair_char = '\0';

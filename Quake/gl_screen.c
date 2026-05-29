@@ -118,7 +118,8 @@ cvar_t		cl_gun_x = {"cl_gun_x","0",CVAR_ARCHIVE};
 cvar_t		cl_gun_y = {"cl_gun_y","0",CVAR_ARCHIVE};
 cvar_t		cl_gun_z = {"cl_gun_z","0",CVAR_ARCHIVE};
 
-extern	char	crosshair_char;
+extern char crosshair_char;
+extern qpic_t *crosshair_pic;
 extern	cvar_t	crosshair;
 extern	cvar_t	con_notifyfade;
 extern	cvar_t	con_notifyfadetime;
@@ -131,6 +132,9 @@ qboolean	scr_initialized;		// ready to draw
 
 qpic_t		*scr_net;
 qpic_t		*scr_turtle;
+
+qpic_t *scr_crosshair_cross = NULL;
+qpic_t *scr_crosshair_dot = NULL;
 
 int			clearconsole;
 int			clearnotify;
@@ -613,6 +617,10 @@ void SCR_LoadPics (void)
 {
 	scr_net = Draw_PicFromWad ("net");
 	scr_turtle = Draw_PicFromWad ("turtle");
+	if (COM_FileExists("gfx/crosshair_cross.lmp", NULL)) {
+		scr_crosshair_cross = Draw_CachePic("gfx/crosshair_cross.lmp");
+		scr_crosshair_dot = Draw_CachePic("gfx/crosshair_dot.lmp");
+	}
 }
 
 /*
@@ -1157,8 +1165,12 @@ void SCR_DrawCrosshair (void)
 	if (cl.intermission || CL_InCutscene () || !crosshair.value || scr_viewsize.value >= 130)
 		return;
 
-	GL_SetCanvas (CANVAS_CROSSHAIR);
-	Draw_Character(-4, -4, crosshair_char);
+    GL_SetCanvas(CANVAS_CROSSHAIR);
+    if (crosshair_pic) {
+		Draw_Pic(-crosshair_pic->width/2, -crosshair_pic->height/2, crosshair_pic);
+    } else {
+		Draw_Character(-4, -4, crosshair_char);
+	}
 }
 
 typedef struct

@@ -2,6 +2,8 @@ INPUT := gfx/menumods.lmp \
 	gfx/p_skill.lmp \
 	gfx/skillmenu.lmp \
 	gfx/sp_maps.lmp \
+    gfx/crosshair_cross.lmp \
+	gfx/crosshair_dot.lmp \
 	default.cfg
 
 OUTPUT := ironwail.pak
